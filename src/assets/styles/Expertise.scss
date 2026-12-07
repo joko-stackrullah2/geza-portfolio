@@ -1,92 +1,107 @@
 .expertise-section {
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
+  .section-header {
+    margin-bottom: 36px;
   }
 
-  .skill-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 26px;
+  .skills-groups {
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-card);
-    transition: border-color 0.22s ease, transform 0.22s ease,
-      box-shadow 0.22s ease;
+    gap: 32px;
+  }
+
+  .skill-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .skill-group-label {
+    margin: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .skill-pills-row {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .skill-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    transition: border-color 0.2s ease, background-color 0.2s ease,
+      transform 0.2s ease, box-shadow 0.2s ease;
 
     &:hover {
       border-color: var(--accent-border);
-      box-shadow: var(--shadow-card-hover);
+      background-color: var(--bg-card-hover);
       transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
     }
 
-    .skill-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .skill-icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background-color: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      display: flex;
+    .skill-pill-icon {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
-    .skill-badge {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
+    .skill-pill-name {
+      font-size: 0.92rem;
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.02em;
-      background-color: var(--bg-elevated);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-    }
-
-    h3 {
-      margin: 0 0 10px 0;
-      font-size: 1.18rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text-primary);
-    }
-
-    .skill-description {
-      margin: 0 0 18px 0;
-      font-size: 0.93rem;
-      line-height: 1.62;
-      color: var(--text-secondary);
-    }
-
-    .skill-chips-wrap {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
+      line-height: 1.2;
+      white-space: nowrap;
     }
   }
 }
 
-@media screen and (max-width: 820px) {
+.light-mode .expertise-section {
+  .skill-pill-badge {
+    background-color: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+
+    &:hover {
+      border-color: var(--accent-border);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
   .expertise-section {
-    .skills-grid {
-      grid-template-columns: 1fr;
+    .skills-groups {
+      gap: 26px;
     }
 
-    .skill-card {
-      padding: 22px 20px;
+    .skill-pills-row {
+      gap: 10px;
+    }
+
+    .skill-pill-badge {
+      padding: 8px 14px;
+      gap: 8px;
+
+      .skill-pill-name {
+        font-size: 0.85rem;
+      }
     }
   }
 }

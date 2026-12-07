@@ -10,6 +10,7 @@ import {
   Footer,
 } from "./components";
 import FadeIn from "./components/FadeIn";
+import { LanguageProvider } from "./context/LanguageContext";
 import "./index.scss";
 
 function App() {
@@ -26,22 +27,24 @@ function App() {
   }, []);
 
   return (
-    <div
-      className={`main-container ${mode === "dark" ? "dark-mode" : "light-mode"}`}
-    >
-      <Navigation parentToChild={{ mode }} modeChange={handleModeChange} />
-      <main>
-        <FadeIn transitionDuration={450} delay={35}>
-          <Main />
-          <Expertise />
-          <Timeline />
-          <WhoHasWorkedWithMe />
-          <Project />
-          <Contact />
-        </FadeIn>
-      </main>
-      <Footer />
-    </div>
+    <LanguageProvider>
+      <div
+        className={`main-container ${mode === "dark" ? "dark-mode" : "light-mode"}`}
+      >
+        <Navigation parentToChild={{ mode }} modeChange={handleModeChange} />
+        <main>
+          <FadeIn transitionDuration={450} delay={35}>
+            <Main />
+            <Expertise />
+            <Timeline />
+            <WhoHasWorkedWithMe />
+            <Project />
+            <Contact />
+          </FadeIn>
+        </main>
+        <Footer />
+      </div>
+    </LanguageProvider>
   );
 }
 

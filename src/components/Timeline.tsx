@@ -6,20 +6,23 @@ import {
   faLocationDot,
   faCalendarDays,
 } from "@fortawesome/free-solid-svg-icons";
-import { experienceData, educationData } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/Timeline.scss";
 
 function Timeline() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { experienceData, educationData } = getPortfolioContent(language);
+
   return (
     <section className="section-block timeline-section" id="history">
       <div className="section-shell">
         <header className="section-header">
-          <span className="section-eyebrow">Rekam Jejak Profesional</span>
-          <h2>Pengalaman Kerja &amp; Pendidikan</h2>
-          <p className="section-subtitle">
-            Perjalanan karier dalam membangun sistem Web ERP nasional, website
-            e-commerce komersial, serta ekosistem aplikasi mobile Android.
-          </p>
+          <span className="section-eyebrow">{ui.timeline.eyebrow}</span>
+          <h2>{ui.timeline.heading}</h2>
+          <p className="section-subtitle">{ui.timeline.subtitle}</p>
         </header>
 
         <div className="experience-timeline">
@@ -41,7 +44,9 @@ function Timeline() {
                         {exp.employmentType}
                       </span>
                       {exp.isCurrent && (
-                        <span className="current-badge">Aktif</span>
+                        <span className="current-badge">
+                          {ui.timeline.currentBadge}
+                        </span>
                       )}
                     </div>
                     <h3>{exp.role}</h3>
@@ -86,7 +91,7 @@ function Timeline() {
         <div className="education-block">
           <div className="education-heading">
             <FontAwesomeIcon icon={faGraduationCap} />
-            <h3>Riwayat Pendidikan</h3>
+            <h3>{ui.timeline.educationHeading}</h3>
           </div>
 
           <div className="education-grid">

@@ -3,12 +3,18 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEnvelope,
   faLocationDot,
+  faFileArrowDown,
 } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { profileData } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/Footer.scss";
 
 function Footer() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { profileData } = getPortfolioContent(language);
   const currentYear = new Date().getFullYear();
 
   return (
@@ -29,7 +35,7 @@ function Footer() {
         <div className="footer-links">
           <a
             href={`mailto:${profileData.email}`}
-            aria-label="Kirim Email"
+            aria-label={ui.footer.emailAria}
             className="footer-link-pill"
           >
             <FontAwesomeIcon icon={faEnvelope} />
@@ -39,18 +45,27 @@ function Footer() {
             href={profileData.whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="Hubungi WhatsApp"
+            aria-label={ui.footer.whatsappAria}
             className="footer-link-pill"
           >
             <FontAwesomeIcon icon={faWhatsapp} />
             {profileData.phoneDisplay}
+          </a>
+          <a
+            href={profileData.cv.filePath}
+            download={profileData.cv.fileName}
+            aria-label={ui.footer.downloadCvAria}
+            className="footer-link-pill"
+          >
+            <FontAwesomeIcon icon={faFileArrowDown} />
+            {ui.footer.downloadCv}
           </a>
         </div>
       </div>
 
       <div className="section-shell footer-bottom">
         <p>
-          © {currentYear} {profileData.fullName}. Seluruh informasi disusun sesuai CV terbaru.
+          © {currentYear} {profileData.fullName}. {ui.footer.copyrightSuffix}
         </p>
       </div>
     </footer>

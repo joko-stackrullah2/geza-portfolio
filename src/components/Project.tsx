@@ -9,27 +9,15 @@ import {
   faCircleCheck,
   faExpand,
   faXmark,
+  faChevronDown,
 } from "@fortawesome/free-solid-svg-icons";
 import { faGooglePlay } from "@fortawesome/free-brands-svg-icons";
-import {
-  projectsData,
-  ProjectCategory,
-  ProjectItem,
-} from "../data/portfolioData";
+import { getPortfolioContent, ProjectCategory } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/Project.scss";
 
 type TabType = "all" | ProjectCategory;
-
-const tabOptions: {
-  id: TabType;
-  label: string;
-  icon: typeof faLayerGroup;
-}[] = [
-  { id: "all", label: "Semua Proyek", icon: faLayerGroup },
-  { id: "web-cms", label: "Web & E-Commerce", icon: faGlobe },
-  { id: "web-erp", label: "Web ERP & Backend", icon: faServer },
-  { id: "mobile", label: "Mobile Android", icon: faMobileScreenButton },
-];
 
 const categoryIconMap: Record<ProjectCategory, typeof faGlobe> = {
   "web-cms": faGlobe,
@@ -37,24 +25,48 @@ const categoryIconMap: Record<ProjectCategory, typeof faGlobe> = {
   mobile: faMobileScreenButton,
 };
 
+const FEATURED_PROJECT_IDS = new Set([
+  "kitecoffee",
+  "tokomayakay",
+  "tugu-tirta-connect",
+]);
+
 function Project() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { projectsData } = getPortfolioContent(language);
+
+  const tabOptions: {
+    id: TabType;
+    label: string;
+    icon: typeof faLayerGroup;
+  }[] = [
+    { id: "all", label: ui.projects.tabs.all, icon: faLayerGroup },
+    { id: "web-cms", label: ui.projects.tabs["web-cms"], icon: faGlobe },
+    { id: "web-erp", label: ui.projects.tabs["web-erp"], icon: faServer },
+    { id: "mobile", label: ui.projects.tabs.mobile, icon: faMobileScreenButton },
+  ];
+
   const [activeTab, setActiveTab] = useState<TabType>("all");
-  const [previewProject, setPreviewProject] = useState<ProjectItem | null>(
-    null
-  );
+  const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
+  const [previewProjectId, setPreviewProjectId] = useState<string | null>(null);
+
+  const previewProject = previewProjectId
+    ? projectsData.find((p) => p.id === previewProjectId) || null
+    : null;
 
   useEffect(() => {
-    if (!previewProject) return;
+    if (!previewProjectId) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setPreviewProject(null);
+        setPreviewProjectId(null);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [previewProject]);
+  }, [previewProjectId]);
 
   const getCount = (tabId: TabType) => {
     if (tabId === "all") return projectsData.length;
@@ -66,23 +78,28 @@ function Project() {
       ? projectsData
       : projectsData.filter((item) => item.category === activeTab);
 
+  const featuredProjects = projectsData.filter((item) =>
+    FEATURED_PROJECT_IDS.has(item.id)
+  );
+  const canToggleAll =
+    activeTab === "all" && filteredProjects.length > featuredProjects.length;
+  const displayedProjects =
+    canToggleAll && !showAllProjects ? featuredProjects : filteredProjects;
+  const hiddenCount = filteredProjects.length - featuredProjects.length;
+
   return (
     <section className="section-block projects-section" id="projects">
       <div className="section-shell">
         <header className="section-header">
-          <span className="section-eyebrow">Hasil Karya &amp; Implementasi</span>
-          <h2>Portofolio Proyek</h2>
-          <p className="section-subtitle">
-            Daftar lengkap proyek nyata dari CV: website e-commerce komersial,
-            aplikasi publik di Google Play Store, modul Web ERP nasional (10+ PDAM),
-            hingga ekosistem aplikasi mobile Android.
-          </p>
+          <span className="section-eyebrow">{ui.projects.eyebrow}</span>
+          <h2>{ui.projects.heading}</h2>
+          <p className="section-subtitle">{ui.projects.subtitle}</p>
         </header>
 
         <div
           className="filter-tabs"
           role="tablist"
-          aria-label="Filter kategori proyek"
+          aria-label={ui.projects.filterAria}
         >
           {tabOptions.map((tab) => (
             <button
@@ -100,17 +117,17 @@ function Project() {
           ))}
         </div>
 
-        <div className="projects-grid">
-          {filteredProjects.length === 0 ? (
-            <p className="no-projects-msg">
-              Tidak ada proyek untuk kategori ini.
-            </p>
+        <div className="projects-grid" id="projects-grid">
+          {displayedProjects.length === 0 ? (
+            <p className="no-projects-msg">{ui.projects.emptyMessage}</p>
           ) : (
-            filteredProjects.map((project) => (
+            displayedProjects.map((project) => (
               <article
                 className={`project-card ${
                   project.link ? "has-live-link" : ""
-                } ${project.image ? "has-preview" : ""}`}
+                } ${project.image ? "has-preview" : ""} ${
+                  !FEATURED_PROJECT_IDS.has(project.id) ? "is-extra-project" : ""
+                }`}
                 key={project.id}
               >
                 {project.image && (
@@ -122,8 +139,8 @@ function Project() {
                         ? { background: project.imageBg }
                         : undefined
                     }
-                    onClick={() => setPreviewProject(project)}
-                    aria-label={`Perbesar tampilan ${project.title}`}
+                    onClick={() => setPreviewProjectId(project.id)}
+                    aria-label={`${ui.projects.enlargePreviewPrefix} ${project.title}`}
                   >
                     <img
                       src={project.image}
@@ -135,7 +152,7 @@ function Project() {
                     />
                     <span className="preview-zoom-hint">
                       <FontAwesomeIcon icon={faExpand} />
-                      Lihat Tampilan
+                      {ui.projects.viewPreviewHint}
                     </span>
                   </button>
                 )}
@@ -153,7 +170,7 @@ function Project() {
                   ) : (
                     <span className="project-status-pill">
                       <FontAwesomeIcon icon={faCircleCheck} />
-                      {project.status}
+                      {project.statusLabel}
                     </span>
                   )}
                 </div>
@@ -193,15 +210,15 @@ function Project() {
                       {project.linkType === "playstore" && (
                         <FontAwesomeIcon icon={faGooglePlay} />
                       )}
-                      {project.linkLabel || "Kunjungi Website"}
+                      {project.linkLabel || ui.projects.defaultVisitWebsite}
                       <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                     </a>
                   ) : (
                     <span className="project-internal-note">
                       <FontAwesomeIcon icon={faCircleCheck} />
                       {project.status === "Production"
-                        ? "Sistem Produksi"
-                        : "Proyek Klien"}
+                        ? ui.projects.productionNote
+                        : ui.projects.clientProjectNote}
                     </span>
                   )}
                 </div>
@@ -209,6 +226,34 @@ function Project() {
             ))
           )}
         </div>
+
+        {canToggleAll && (
+          <div className="projects-toggle-wrap">
+            <button
+              type="button"
+              className={`projects-toggle-btn ${
+                showAllProjects ? "is-expanded" : ""
+              }`}
+              onClick={() => setShowAllProjects((prev) => !prev)}
+              aria-expanded={showAllProjects}
+              aria-controls="projects-grid"
+            >
+              <span>
+                {showAllProjects ? ui.projects.showLess : ui.projects.showAll}
+              </span>
+              {!showAllProjects && (
+                <span className="toggle-count-badge">
+                  +{hiddenCount} {ui.projects.moreProjectsSuffix}
+                </span>
+              )}
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                className="toggle-chevron"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        )}
       </div>
 
       {previewProject && previewProject.image && (
@@ -216,8 +261,8 @@ function Project() {
           className="project-lightbox-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={`Pratinjau ${previewProject.title}`}
-          onClick={() => setPreviewProject(null)}
+          aria-label={`${ui.projects.lightboxAriaPrefix} ${previewProject.title}`}
+          onClick={() => setPreviewProjectId(null)}
         >
           <div
             className="project-lightbox-modal"
@@ -231,8 +276,8 @@ function Project() {
               <button
                 type="button"
                 className="lightbox-close-btn"
-                onClick={() => setPreviewProject(null)}
-                aria-label="Tutup pratinjau"
+                onClick={() => setPreviewProjectId(null)}
+                aria-label={ui.projects.closeLightboxAria}
               >
                 <FontAwesomeIcon icon={faXmark} />
               </button>
@@ -263,7 +308,7 @@ function Project() {
                   {previewProject.linkType === "playstore" && (
                     <FontAwesomeIcon icon={faGooglePlay} />
                   )}
-                  {previewProject.linkLabel || "Kunjungi Website"}
+                  {previewProject.linkLabel || ui.projects.defaultVisitWebsite}
                   <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                 </a>
               </div>

@@ -4,16 +4,20 @@ import {
   faBuilding,
   faStore,
   faCalendarCheck,
-  faLaptopCode,
-  faCircleCheck,
-  faArrowUpRightFromSquare,
+  faHandshake,
 } from "@fortawesome/free-solid-svg-icons";
-import { clientsData } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/WhoHasWorkedWithMe.scss";
 
 type FilterType = "all" | "company" | "brand";
 
 function WhoHasWorkedWithMe() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { clientsData } = getPortfolioContent(language);
+
   const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
 
   const filteredClients = clientsData.filter((client) => {
@@ -28,15 +32,16 @@ function WhoHasWorkedWithMe() {
     <section className="section-block who-worked-section" id="clients">
       <div className="section-shell">
         <header className="section-header">
-          <span className="section-eyebrow">Kolaborasi &amp; Delivery</span>
-          <h2>Klien &amp; Mitra Kerja Sama</h2>
-          <p className="section-subtitle">
-            Instansi, perusahaan, dan brand e-commerce yang telah mempercayakan
-            pengembangan serta pemeliharaan sistem digital mereka kepada saya.
-          </p>
+          <span className="section-eyebrow">{ui.clients.eyebrow}</span>
+          <h2>{ui.clients.heading}</h2>
+          <p className="section-subtitle">{ui.clients.subtitle}</p>
         </header>
 
-        <div className="filter-tabs" role="tablist" aria-label="Filter klien">
+        <div
+          className="filter-tabs"
+          role="tablist"
+          aria-label={ui.clients.filterAria}
+        >
           <button
             type="button"
             role="tab"
@@ -44,7 +49,7 @@ function WhoHasWorkedWithMe() {
             className={`filter-pill ${selectedFilter === "all" ? "active" : ""}`}
             onClick={() => setSelectedFilter("all")}
           >
-            Semua Klien
+            {ui.clients.allTab}
             <span className="pill-count">{clientsData.length}</span>
           </button>
           <button
@@ -55,7 +60,7 @@ function WhoHasWorkedWithMe() {
             onClick={() => setSelectedFilter("company")}
           >
             <FontAwesomeIcon icon={faBuilding} />
-            Perusahaan / Instansi
+            {ui.clients.companyTab}
             <span className="pill-count">{companyCount}</span>
           </button>
           <button
@@ -66,24 +71,136 @@ function WhoHasWorkedWithMe() {
             onClick={() => setSelectedFilter("brand")}
           >
             <FontAwesomeIcon icon={faStore} />
-            Brand &amp; E-Commerce
+            {ui.clients.brandTab}
             <span className="pill-count">{brandCount}</span>
           </button>
         </div>
 
-        <div className="clients-list">
-          {filteredClients.map((client) => (
-            <article className="client-card" key={client.id}>
-              <div className="client-header">
-                <div className="client-profile">
-                  <div className="client-logo-wrapper" aria-hidden="true">
-                    <span className="client-logo-fallback">
-                      {client.logoInitials}
-                    </span>
-                  </div>
-                  <div className="client-info">
-                    <h3 className="client-name">{client.name}</h3>
-                    <div className="client-meta">
+        <div className="clients-grid">
+          {filteredClients.map((client) => {
+            const hasPartnerGroups = Boolean(
+              client.partnerGroups && client.partnerGroups.length > 0
+            );
+
+            return (
+              <article
+                className={`client-card${
+                  client.isFeatured || hasPartnerGroups ? " is-featured" : ""
+                }`}
+                key={client.id}
+              >
+                {hasPartnerGroups ? (
+                  <>
+                    <div className="client-featured-header">
+                      <div className="client-profile">
+                        <div className="client-logo-wrapper" aria-hidden="true">
+                          <span className="client-logo-fallback">
+                            {client.logoInitials}
+                          </span>
+                        </div>
+                        <div className="client-info">
+                          <h3 className="client-name">{client.name}</h3>
+                          <p className="client-industry">
+                            {client.roleOrIndustry}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="client-header-badges">
+                        <span
+                          className={`client-type-tag ${
+                            client.clientType === "company"
+                              ? "type-company"
+                              : "type-brand"
+                          }`}
+                        >
+                          <FontAwesomeIcon
+                            icon={
+                              client.clientType === "company"
+                                ? faBuilding
+                                : faStore
+                            }
+                          />
+                          {client.clientType === "company"
+                            ? ui.clients.companyBadge
+                            : ui.clients.brandBadge}
+                        </span>
+
+                        <div className="client-period-badge">
+                          <FontAwesomeIcon icon={faCalendarCheck} />
+                          <span>{client.collaborationPeriod}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="partner-groups-grid">
+                      {client.partnerGroups?.map((group) => (
+                        <div
+                          key={group.id}
+                          className={`partner-group-box tone-${group.tone}`}
+                        >
+                          <div className="partner-group-header">
+                            <div className="partner-group-title-wrap">
+                              <span
+                                className="partner-group-icon"
+                                aria-hidden="true"
+                              >
+                                <FontAwesomeIcon
+                                  icon={
+                                    group.tone === "internal"
+                                      ? faBuilding
+                                      : faHandshake
+                                  }
+                                />
+                              </span>
+                              <h4 className="partner-group-title">
+                                {group.label}
+                              </h4>
+                            </div>
+                            <span className="partner-group-badge">
+                              {group.badge}
+                            </span>
+                          </div>
+
+                          <p className="partner-group-desc">
+                            {group.description}
+                          </p>
+
+                          <ul
+                            className="partner-chips-list"
+                            aria-label={`${ui.clients.partnerListAriaPrefix} ${group.label}`}
+                          >
+                            {group.partners.map((partner) => (
+                              <li key={partner} className="partner-chip">
+                                <span
+                                  className="partner-chip-dot"
+                                  aria-hidden="true"
+                                />
+                                <span>{partner}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="client-profile">
+                      <div className="client-logo-wrapper" aria-hidden="true">
+                        <span className="client-logo-fallback">
+                          {client.logoInitials}
+                        </span>
+                      </div>
+                      <div className="client-info">
+                        <h3 className="client-name">{client.name}</h3>
+                        <p className="client-industry">
+                          {client.roleOrIndustry}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="client-card-footer">
                       <span
                         className={`client-type-tag ${
                           client.clientType === "company"
@@ -93,84 +210,26 @@ function WhoHasWorkedWithMe() {
                       >
                         <FontAwesomeIcon
                           icon={
-                            client.clientType === "company" ? faBuilding : faStore
+                            client.clientType === "company"
+                              ? faBuilding
+                              : faStore
                           }
                         />
                         {client.clientType === "company"
-                          ? "Perusahaan / Instansi"
-                          : "Brand & E-Commerce"}
+                          ? ui.clients.companyBadge
+                          : ui.clients.brandBadge}
                       </span>
-                      <span className="client-industry">
-                        {client.roleOrIndustry}
-                      </span>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="client-period-badge">
-                  <FontAwesomeIcon icon={faCalendarCheck} />
-                  <span>{client.collaborationPeriod}</span>
-                </div>
-              </div>
-
-              <p className="client-overview">{client.description}</p>
-
-              <div className="delivered-apps-section">
-                <div className="delivered-label">
-                  <FontAwesomeIcon icon={faLaptopCode} />
-                  <span>Sistem &amp; Aplikasi yang Di-deliver</span>
-                  <span className="apps-count">
-                    {client.deliveredApps.length} Item
-                  </span>
-                </div>
-
-                <div className="apps-grid">
-                  {client.deliveredApps.map((app) => (
-                    <div className="app-item" key={app.name}>
-                      <div className="app-body">
-                        <div className="app-header">
-                          <div className="app-title-area">
-                            <h4 className="app-name">{app.name}</h4>
-                            <span className="app-category">{app.type}</span>
-                          </div>
-                          {app.status && (
-                            <span
-                              className={`app-status status-${app.status.toLowerCase()}`}
-                            >
-                              <FontAwesomeIcon icon={faCircleCheck} />
-                              {app.status}
-                            </span>
-                          )}
-                        </div>
-                        <p className="app-desc">{app.description}</p>
-                      </div>
-
-                      <div className="app-footer">
-                        <div className="app-tech-stack">
-                          {app.techStack.map((tech) => (
-                            <span key={tech} className="tech-pill">
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                        {app.link && (
-                          <a
-                            href={app.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="app-live-link"
-                          >
-                            {app.linkLabel || "Kunjungi"}
-                            <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
-                          </a>
-                        )}
+                      <div className="client-period-badge">
+                        <FontAwesomeIcon icon={faCalendarCheck} />
+                        <span>{client.collaborationPeriod}</span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
+                  </>
+                )}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

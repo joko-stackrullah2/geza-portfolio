@@ -7,12 +7,21 @@ import {
   faCopy,
   faCheck,
   faArrowUpRightFromSquare,
+  faFilePdf,
+  faFileArrowDown,
+  faEye,
 } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
-import { profileData } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/Contact.scss";
 
 function Contact() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { profileData } = getPortfolioContent(language);
+
   const [name, setName] = useState<string>("");
   const [contactInfo, setContactInfo] = useState<string>("");
   const [message, setMessage] = useState<string>("");
@@ -22,7 +31,7 @@ function Contact() {
   const [messageError, setMessageError] = useState<boolean>(false);
 
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<string>("");
+  const [sentFeedback, setSentFeedback] = useState<boolean>(false);
 
   const validateFields = () => {
     const isNameEmpty = name.trim() === "";
@@ -39,19 +48,23 @@ function Contact() {
   const handleSendWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateFields()) {
-      setFeedback("");
+      setSentFeedback(false);
       return;
     }
 
     const text = encodeURIComponent(
-      `Halo Geza, saya ${name.trim()} (${contactInfo.trim()}).\n\n${message.trim()}`
+      ui.contact.whatsappDraftGreeting(
+        name.trim(),
+        contactInfo.trim(),
+        message.trim()
+      )
     );
     window.open(
       `https://wa.me/6282335673106?text=${text}`,
       "_blank",
       "noopener,noreferrer"
     );
-    setFeedback("Membuka WhatsApp dengan draf pesan yang telah Anda tulis.");
+    setSentFeedback(true);
   };
 
   const handleCopyEmail = async () => {
@@ -70,12 +83,9 @@ function Contact() {
     <section className="section-block contact-section" id="contact">
       <div className="section-shell">
         <header className="section-header">
-          <span className="section-eyebrow">Hubungi Saya</span>
-          <h2>Mari Berdiskusi &amp; Berkolaborasi</h2>
-          <p className="section-subtitle">
-            Tertarik mendiskusikan peluang karier (Web Developer / IT Specialist /
-            Android Developer) atau proyek website? Silakan hubungi saya langsung.
-          </p>
+          <span className="section-eyebrow">{ui.contact.eyebrow}</span>
+          <h2>{ui.contact.heading}</h2>
+          <p className="section-subtitle">{ui.contact.subtitle}</p>
         </header>
 
         <div className="contact-layout">
@@ -85,7 +95,7 @@ function Contact() {
                 <FontAwesomeIcon icon={faEnvelope} />
               </div>
               <div className="contact-card-body">
-                <span className="contact-label">Email</span>
+                <span className="contact-label">{ui.contact.emailLabel}</span>
                 <a href={`mailto:${profileData.email}`} className="contact-value">
                   {profileData.email}
                 </a>
@@ -95,7 +105,7 @@ function Contact() {
                   onClick={handleCopyEmail}
                 >
                   <FontAwesomeIcon icon={copiedEmail ? faCheck : faCopy} />
-                  {copiedEmail ? "Email Tersalin" : "Salin Email"}
+                  {copiedEmail ? ui.contact.emailCopied : ui.contact.copyEmail}
                 </button>
               </div>
             </div>
@@ -105,7 +115,7 @@ function Contact() {
                 <FontAwesomeIcon icon={faWhatsapp} />
               </div>
               <div className="contact-card-body">
-                <span className="contact-label">WhatsApp / Telepon</span>
+                <span className="contact-label">{ui.contact.phoneLabel}</span>
                 <a
                   href={profileData.whatsappUrl}
                   target="_blank"
@@ -121,7 +131,7 @@ function Contact() {
                   className="direct-action-link"
                 >
                   <FontAwesomeIcon icon={faPhone} />
-                  Chat Langsung via WhatsApp
+                  {ui.contact.directWhatsapp}
                   <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
                 </a>
               </div>
@@ -132,11 +142,39 @@ function Contact() {
                 <FontAwesomeIcon icon={faLocationDot} />
               </div>
               <div className="contact-card-body">
-                <span className="contact-label">Domisili</span>
+                <span className="contact-label">{ui.contact.locationLabel}</span>
                 <span className="contact-value">{profileData.location}</span>
-                <span className="contact-note">
-                  Tersedia untuk kerja Onsite, Hybrid, maupun Remote
-                </span>
+                <span className="contact-note">{ui.contact.workModeNote}</span>
+              </div>
+            </div>
+
+            <div className="contact-card contact-cv-card">
+              <div className="contact-card-icon cv-icon">
+                <FontAwesomeIcon icon={faFilePdf} />
+              </div>
+              <div className="contact-card-body">
+                <span className="contact-label">{ui.contact.cvLabel}</span>
+                <span className="contact-value">{profileData.cv.fileName}</span>
+                <span className="contact-note">{profileData.cv.formatNote}</span>
+                <div className="cv-card-actions">
+                  <a
+                    href={profileData.cv.filePath}
+                    download={profileData.cv.fileName}
+                    className="cv-download-btn"
+                  >
+                    <FontAwesomeIcon icon={faFileArrowDown} />
+                    {ui.contact.downloadCv}
+                  </a>
+                  <a
+                    href={profileData.cv.filePath}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="cv-preview-link"
+                  >
+                    <FontAwesomeIcon icon={faEye} />
+                    {ui.contact.viewPdf}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -146,18 +184,16 @@ function Contact() {
             onSubmit={handleSendWhatsApp}
             noValidate
           >
-            <h3>Kirim Pesan Cepat</h3>
-            <p className="form-intro">
-              Isi formulir singkat ini untuk mengirim pesan langsung via WhatsApp.
-            </p>
+            <h3>{ui.contact.formHeading}</h3>
+            <p className="form-intro">{ui.contact.formIntro}</p>
 
             <div className="form-row">
               <div className="form-field">
-                <label htmlFor="contact-name">Nama / Perusahaan</label>
+                <label htmlFor="contact-name">{ui.contact.nameLabel}</label>
                 <input
                   id="contact-name"
                   type="text"
-                  placeholder="Contoh: Budi — HRD PT Maju Jaya"
+                  placeholder={ui.contact.namePlaceholder}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -166,18 +202,18 @@ function Contact() {
                   aria-invalid={nameError}
                 />
                 {nameError && (
-                  <span className="field-error">
-                    Mohon masukkan nama atau perusahaan Anda.
-                  </span>
+                  <span className="field-error">{ui.contact.nameError}</span>
                 )}
               </div>
 
               <div className="form-field">
-                <label htmlFor="contact-info">Email / No. WhatsApp</label>
+                <label htmlFor="contact-info">
+                  {ui.contact.contactInfoLabel}
+                </label>
                 <input
                   id="contact-info"
                   type="text"
-                  placeholder="nama@perusahaan.com / 0812..."
+                  placeholder={ui.contact.contactInfoPlaceholder}
                   value={contactInfo}
                   onChange={(e) => {
                     setContactInfo(e.target.value);
@@ -187,18 +223,18 @@ function Contact() {
                 />
                 {contactError && (
                   <span className="field-error">
-                    Mohon masukkan email atau nomor yang dapat dihubungi.
+                    {ui.contact.contactInfoError}
                   </span>
                 )}
               </div>
             </div>
 
             <div className="form-field">
-              <label htmlFor="contact-message">Pesan</label>
+              <label htmlFor="contact-message">{ui.contact.messageLabel}</label>
               <textarea
                 id="contact-message"
                 rows={6}
-                placeholder="Sampaikan informasi lowongan, jadwal interview, atau detail kebutuhan proyek Anda..."
+                placeholder={ui.contact.messagePlaceholder}
                 value={message}
                 onChange={(e) => {
                   setMessage(e.target.value);
@@ -207,22 +243,20 @@ function Contact() {
                 aria-invalid={messageError}
               />
               {messageError && (
-                <span className="field-error">
-                  Mohon tuliskan pesan Anda terlebih dahulu.
-                </span>
+                <span className="field-error">{ui.contact.messageError}</span>
               )}
             </div>
 
-            {feedback && (
+            {sentFeedback && (
               <div className="form-feedback" role="status">
-                {feedback}
+                {ui.contact.whatsappFeedback}
               </div>
             )}
 
             <div className="form-actions">
               <button type="submit" className="btn-primary">
                 <FontAwesomeIcon icon={faWhatsapp} />
-                Kirim via WhatsApp
+                {ui.contact.submitWhatsapp}
               </button>
             </div>
           </form>

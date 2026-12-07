@@ -141,6 +141,14 @@
   align-items: center;
   gap: 12px;
   padding-top: 4px;
+
+  .btn-cv-download {
+    border-color: var(--accent-border);
+
+    svg {
+      color: var(--accent);
+    }
+  }
 }
 
 .hero-visual {

@@ -4,13 +4,20 @@ import {
   faEnvelope,
   faLocationDot,
   faArrowDown,
+  faFileArrowDown,
 } from "@fortawesome/free-solid-svg-icons";
 import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
 import avatarImg from "../assets/images/geza_avatar.jpg";
-import { profileData, highlightStats } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 import "../assets/styles/Main.scss";
 
 function Main() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { profileData, highlightStats } = getPortfolioContent(language);
+
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
     if (el) {
@@ -60,7 +67,15 @@ function Main() {
                 className="btn-primary"
               >
                 <FontAwesomeIcon icon={faWhatsapp} />
-                Hubungi via WhatsApp
+                {ui.hero.whatsappCta}
+              </a>
+              <a
+                href={profileData.cv.filePath}
+                download={profileData.cv.fileName}
+                className="btn-secondary btn-cv-download"
+              >
+                <FontAwesomeIcon icon={faFileArrowDown} />
+                {ui.hero.downloadCvCta}
               </a>
               <a href={`mailto:${profileData.email}`} className="btn-secondary">
                 <FontAwesomeIcon icon={faEnvelope} />
@@ -71,7 +86,7 @@ function Main() {
                 onClick={scrollToProjects}
                 className="btn-ghost"
               >
-                Lihat Proyek
+                {ui.hero.viewProjectsCta}
                 <FontAwesomeIcon icon={faArrowDown} />
               </button>
             </div>
@@ -84,17 +99,15 @@ function Main() {
               </div>
               <div className="profile-card-meta">
                 <div className="profile-meta-row">
-                  <span className="meta-label">Bidang Keahlian</span>
-                  <span className="meta-value">
-                    Web, E-Commerce, ERP, IT Support &amp; Android
-                  </span>
+                  <span className="meta-label">{ui.hero.meta.expertiseLabel}</span>
+                  <span className="meta-value">{ui.hero.meta.expertiseValue}</span>
                 </div>
                 <div className="profile-meta-row">
-                  <span className="meta-label">Pengalaman</span>
-                  <span className="meta-value">5+ Tahun (Full-Time &amp; Freelance)</span>
+                  <span className="meta-label">{ui.hero.meta.experienceLabel}</span>
+                  <span className="meta-value">{ui.hero.meta.experienceValue}</span>
                 </div>
                 <div className="profile-meta-row">
-                  <span className="meta-label">Domisili</span>
+                  <span className="meta-label">{ui.hero.meta.locationLabel}</span>
                   <span className="meta-value">{profileData.location}</span>
                 </div>
               </div>
@@ -102,7 +115,7 @@ function Main() {
           </div>
         </div>
 
-        <div className="hero-stats-grid" aria-label="Ringkasan pencapaian utama">
+        <div className="hero-stats-grid" aria-label={ui.hero.statsAria}>
           {highlightStats.map((stat) => (
             <div className="stat-card" key={stat.label}>
               <span className="stat-value">{stat.value}</span>

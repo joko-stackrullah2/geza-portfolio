@@ -1,55 +1,41 @@
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faGlobe,
-  faServer,
-  faScrewdriverWrench,
-  faMobileScreenButton,
-} from "@fortawesome/free-solid-svg-icons";
-import { expertiseData, ExpertiseCategory } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
+import SkillIcon from "./SkillIcon";
 import "../assets/styles/Expertise.scss";
 
-const iconMap: Record<ExpertiseCategory["iconKey"], typeof faGlobe> = {
-  web: faGlobe,
-  backend: faServer,
-  support: faScrewdriverWrench,
-  mobile: faMobileScreenButton,
-};
-
 function Expertise() {
+  const { language } = useLanguage();
+  const ui = uiTranslations[language];
+  const { expertiseData } = getPortfolioContent(language);
+
   return (
     <section className="section-block expertise-section" id="expertise">
       <div className="section-shell">
         <header className="section-header">
-          <span className="section-eyebrow">Kompetensi Teknis</span>
-          <h2>Keahlian Utama</h2>
-          <p className="section-subtitle">
-            Kombinasi keahlian pengembangan web komersial, arsitektur ERP berskala
-            nasional, dukungan teknis IT, serta pengembangan aplikasi mobile Android.
-          </p>
+          <span className="section-eyebrow">{ui.expertise.eyebrow}</span>
+          <h2>{ui.expertise.heading}</h2>
         </header>
 
-        <div className="skills-grid">
-          {expertiseData.map((item) => (
-            <article className="skill-card" key={item.id}>
-              <div className="skill-card-top">
-                <div className="skill-icon-box" aria-hidden="true">
-                  <FontAwesomeIcon icon={iconMap[item.iconKey]} />
-                </div>
-                <span className="skill-badge">{item.badge}</span>
-              </div>
-
-              <h3>{item.title}</h3>
-              <p className="skill-description">{item.description}</p>
-
-              <div className="skill-chips-wrap">
-                {item.skills.map((skill) => (
-                  <span key={skill} className="tech-pill">
-                    {skill}
-                  </span>
+        <div className="skills-groups">
+          {expertiseData.map((group) => (
+            <div className="skill-group" key={group.id}>
+              <h3 className="skill-group-label">{group.label}</h3>
+              <ul
+                className="skill-pills-row"
+                aria-label={`${ui.expertise.groupAriaPrefix} ${group.label}`}
+              >
+                {group.skills.map((skill) => (
+                  <li className="skill-pill-badge" key={skill.name}>
+                    <span className="skill-pill-icon">
+                      <SkillIcon name={skill.icon} />
+                    </span>
+                    <span className="skill-pill-name">{skill.name}</span>
+                  </li>
                 ))}
-              </div>
-            </article>
+              </ul>
+            </div>
           ))}
         </div>
       </div>

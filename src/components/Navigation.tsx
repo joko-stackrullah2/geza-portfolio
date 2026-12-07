@@ -4,6 +4,7 @@ import Box from "@mui/material/Box";
 import CssBaseline from "@mui/material/CssBaseline";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import Divider from "@mui/material/Divider";
+import DownloadIcon from "@mui/icons-material/Download";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import LightModeIcon from "@mui/icons-material/LightMode";
@@ -14,7 +15,9 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import MenuIcon from "@mui/icons-material/Menu";
 import Toolbar from "@mui/material/Toolbar";
-import { profileData } from "../data/portfolioData";
+import { getPortfolioContent } from "../data/portfolioData";
+import { uiTranslations } from "../data/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 interface NavigationProps {
   parentToChild: { mode: string };
@@ -22,17 +25,29 @@ interface NavigationProps {
 }
 
 const drawerWidth = 270;
-const navItems: [string, string][] = [
-  ["Profil", "about"],
-  ["Keahlian", "expertise"],
-  ["Pengalaman", "history"],
-  ["Klien", "clients"],
-  ["Proyek", "projects"],
-  ["Kontak", "contact"],
-];
+const navSectionIds = [
+  "about",
+  "expertise",
+  "history",
+  "clients",
+  "projects",
+  "contact",
+] as const;
 
 function Navigation({ parentToChild, modeChange }: NavigationProps) {
   const { mode } = parentToChild;
+  const { language, setLanguage } = useLanguage();
+  const ui = uiTranslations[language];
+  const { profileData } = getPortfolioContent(language);
+
+  const navItems: [string, (typeof navSectionIds)[number]][] = [
+    [ui.nav.items.about, "about"],
+    [ui.nav.items.expertise, "expertise"],
+    [ui.nav.items.history, "history"],
+    [ui.nav.items.clients, "clients"],
+    [ui.nav.items.projects, "projects"],
+    [ui.nav.items.contact, "contact"],
+  ];
 
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [scrolled, setScrolled] = useState<boolean>(false);
@@ -47,8 +62,8 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
       setScrolled(window.scrollY > 24);
 
       const scrollPosition = window.scrollY + 140;
-      for (let i = navItems.length - 1; i >= 0; i--) {
-        const sectionId = navItems[i][1];
+      for (let i = navSectionIds.length - 1; i >= 0; i--) {
+        const sectionId = navSectionIds[i];
         const el = document.getElementById(sectionId);
         if (el && el.offsetTop <= scrollPosition) {
           setActiveSection(sectionId);
@@ -92,7 +107,7 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
           Geza<span className="brand-dot">.</span>
         </span>
         <IconButton
-          aria-label="Tutup menu navigasi"
+          aria-label={ui.nav.closeMenuAria}
           onClick={handleDrawerToggle}
           size="small"
           sx={{ color: isLight ? "#0f172a" : "#f3f6fa" }}
@@ -116,12 +131,21 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
       </List>
       <div className="mobile-drawer-footer">
         <a
+          href={profileData.cv.filePath}
+          download={profileData.cv.fileName}
+          onClick={() => setMobileOpen(false)}
+          className="btn-secondary mobile-cv-cta"
+        >
+          <DownloadIcon fontSize="small" />
+          {ui.nav.downloadCvPdf}
+        </a>
+        <a
           href={profileData.whatsappUrl}
           target="_blank"
           rel="noreferrer"
           className="btn-primary mobile-cta"
         >
-          Hubungi via WhatsApp
+          {ui.nav.whatsappCta}
         </a>
       </div>
     </Box>
@@ -141,7 +165,7 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
             <div className="nav-left">
               <IconButton
                 color="inherit"
-                aria-label="Buka menu navigasi"
+                aria-label={ui.nav.openMenuAria}
                 edge="start"
                 onClick={handleDrawerToggle}
                 className="mobile-menu-btn"
@@ -154,16 +178,15 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
                 type="button"
                 className="brand-btn"
                 onClick={scrollToTop}
-                aria-label="Kembali ke atas"
+                aria-label={ui.nav.backToTopAria}
               >
-                <span className="brand-monogram">GF</span>
                 <span className="brand-wordmark">
                   Geza Fiqrullah<span className="brand-dot">.</span>
                 </span>
               </button>
             </div>
 
-            <div className="nav-links" role="navigation" aria-label="Navigasi utama">
+            <div className="nav-links" role="navigation" aria-label={ui.nav.mainNavAria}>
               {navItems.map(([label, id]) => (
                 <button
                   key={id}
@@ -177,12 +200,36 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
             </div>
 
             <div className="nav-actions">
+              <div
+                className="lang-switcher"
+                role="group"
+                aria-label={ui.nav.languageSwitchAria}
+              >
+                <button
+                  type="button"
+                  className={`lang-option ${language === "en" ? "active" : ""}`}
+                  onClick={() => setLanguage("en")}
+                  aria-pressed={language === "en"}
+                  title="English"
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  className={`lang-option ${language === "id" ? "active" : ""}`}
+                  onClick={() => setLanguage("id")}
+                  aria-pressed={language === "id"}
+                  title="Bahasa Indonesia"
+                >
+                  ID
+                </button>
+              </div>
               <button
                 type="button"
                 className="theme-toggle-btn"
                 onClick={modeChange}
-                aria-label={mode === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-                title={mode === "dark" ? "Mode Terang" : "Mode Gelap"}
+                aria-label={mode === "dark" ? ui.nav.lightModeAria : ui.nav.darkModeAria}
+                title={mode === "dark" ? ui.nav.lightModeTitle : ui.nav.darkModeTitle}
               >
                 {mode === "dark" ? (
                   <LightModeIcon fontSize="small" />
@@ -190,19 +237,28 @@ function Navigation({ parentToChild, modeChange }: NavigationProps) {
                   <DarkModeIcon fontSize="small" />
                 )}
               </button>
+              <a
+                href={profileData.cv.filePath}
+                download={profileData.cv.fileName}
+                className="nav-cv-btn"
+                aria-label={ui.nav.downloadCvAria}
+              >
+                <DownloadIcon fontSize="small" />
+                <span>{ui.nav.downloadCv}</span>
+              </a>
               <button
                 type="button"
                 className="nav-cta-btn"
                 onClick={() => scrollToSection("contact")}
               >
-                Hubungi Saya
+                {ui.nav.contactCta}
               </button>
             </div>
           </div>
         </Toolbar>
       </AppBar>
 
-      <nav aria-label="Navigasi mobile">
+      <nav aria-label={ui.nav.mobileNavAria}>
         <Drawer
           variant="temporary"
           open={mobileOpen}
